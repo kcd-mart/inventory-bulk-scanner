@@ -1,0 +1,3 @@
+[submodule "flutter-kit"]
+	path = flutter-kit
+	url = https://github.com/jayanta-debnath/flutter-kit.git
