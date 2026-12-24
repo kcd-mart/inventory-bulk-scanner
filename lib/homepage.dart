@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutterkit/flutterkit.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 
 class HomePage extends StatefulWidget {
   final String title;
@@ -85,7 +86,44 @@ class _HomePageState extends State<HomePage> {
               SizedBox(width: 8),
               Expanded(child: TextField()),
               IconButton(
-                onPressed: () {},
+                onPressed: () {
+                  showDialog<bool>(
+                    context: context,
+                    barrierDismissible:
+                        false, // Prevents closing by tapping outside
+                    builder: (BuildContext dialogContext) {
+                      return AlertDialog(
+                        content: Container(
+                          width: 150,
+                          height: 100,
+                          decoration: BoxDecoration(
+                            color: Colors.blue.shade100,
+                            border: Border.all(color: Colors.blue, width: 2),
+                          ),
+                          child: Center(
+                            child: MobileScanner(
+                              onDetect: (BarcodeCapture barcodeCapture) {
+                                print(barcodeCapture.raw);
+                              },
+                            ),
+                          ),
+                        ),
+                        actions: [
+                          OutlinedButton(
+                            onPressed: () =>
+                                Navigator.of(dialogContext).pop(false),
+                            child: Text("Cancel"),
+                          ),
+                          ElevatedButton(
+                            onPressed: () =>
+                                Navigator.of(dialogContext).pop(true),
+                            child: Text("Capture"),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                },
                 icon: Icon(CupertinoIcons.barcode_viewfinder),
               ),
             ],
