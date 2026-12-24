@@ -22,6 +22,7 @@ class _HomePageState extends State<HomePage> {
   String _imagePath = "";
   int _cntScanned = 0;
   int _cntUploaded = 0;
+  bool _isUploading = false;
 
   // lists
 
@@ -69,16 +70,24 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Widgets().createKVRow(
-                context,
-                "Scanned products",
-                _cntScanned.toString(),
+              Row(
+                children: [
+                  Expanded(child: Text("Scanned products:")),
+                  Expanded(child: Text(_cntScanned.toString())),
+                  SizedBox(height: 10, width: 10),
+                ],
               ),
-              Widgets().createKVRow(
-                context,
-                "Uploaded products",
-                _cntUploaded.toString(),
-                divider: false,
+
+              Row(
+                children: [
+                  Expanded(child: Text("Uploaded products:")),
+                  Expanded(child: Text(_cntUploaded.toString())),
+                  SizedBox(
+                    height: 10,
+                    width: 10,
+                    child: _isUploading ? CircularProgressIndicator() : null,
+                  ),
+                ],
               ),
             ],
           ),
@@ -180,16 +189,18 @@ class _HomePageState extends State<HomePage> {
       return;
     }
 
+    _isUploading = true;
     final ext = '.${_imagePath.split('.').last}';
     Utils()
         .uploadFileToDrive(
           _imagePath,
-          "${_barcodeController.text}.$ext",
+          "${_barcodeController.text}$ext",
           deleteFile: true,
         )
         .then((value) {
           setState(() {
             _cntUploaded++;
+            _isUploading = false;
           });
         });
 
@@ -211,11 +222,7 @@ class _HomePageState extends State<HomePage> {
           title: widget.title,
 
           // toolbar icons
-          toolbarActions: [
-            // ResponsiveToolbarAction(
-            //   icon: Icon(Icons.refresh),
-            // ),
-          ],
+          // toolbarActions: [ResponsiveToolbarAction(icon: Icon(Icons.refresh))],
 
           // body
           body: RefreshIndicator(
