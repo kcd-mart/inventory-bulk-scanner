@@ -4,7 +4,6 @@
   // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
   "version": "0.2.0",
   "configurations": [
-    
     {
       "name": "inventory-bulk-scanner",
       "request": "launch",
@@ -18,26 +17,6 @@
     },
     {
       "name": "inventory-bulk-scanner (release mode)",
-      "request": "launch",
-      "type": "dart",
-      "flutterMode": "release"
-    },
-    {
-      "name": "flutter-kit",
-      "cwd": "packages/flutter-kit",
-      "request": "launch",
-      "type": "dart"
-    },
-    {
-      "name": "flutter-kit (profile mode)",
-      "cwd": "packages/flutter-kit",
-      "request": "launch",
-      "type": "dart",
-      "flutterMode": "profile"
-    },
-    {
-      "name": "flutter-kit (release mode)",
-      "cwd": "packages/flutter-kit",
       "request": "launch",
       "type": "dart",
       "flutterMode": "release"
