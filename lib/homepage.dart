@@ -20,6 +20,8 @@ class _HomePageState extends State<HomePage> {
   // scalars
   bool _isLoading = true;
   String _imagePath = "";
+  int _cntScanned = 0;
+  int _cntUploaded = 0;
 
   // lists
 
@@ -67,9 +69,17 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text("Products scanned: 10"),
-              Text("Local products: 6"),
-              Text("Uploaded products: 4"),
+              Widgets().createKVRow(
+                context,
+                "Scanned products",
+                _cntScanned.toString(),
+              ),
+              Widgets().createKVRow(
+                context,
+                "Uploaded products",
+                _cntUploaded.toString(),
+                divider: false,
+              ),
             ],
           ),
         ),
@@ -172,14 +182,21 @@ class _HomePageState extends State<HomePage> {
 
     final ext = '.${_imagePath.split('.').last}';
     Utils()
-        .uploadFileToDrive(_imagePath, "${_barcodeController.text}.$ext")
+        .uploadFileToDrive(
+          _imagePath,
+          "${_barcodeController.text}.$ext",
+          deleteFile: true,
+        )
         .then((value) {
-          // do something
+          setState(() {
+            _cntUploaded++;
+          });
         });
 
     setState(() {
       _imagePath = "";
       _barcodeController.clear();
+      _cntScanned++;
     });
 
     Toaster().info("Saved");
