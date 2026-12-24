@@ -1,3 +1,6 @@
 [submodule "flutter-kit"]
 	path = packages/flutter-kit
 	url = https://github.com/jayanta-debnath/flutter-kit.git
+[submodule "packages/repo-scripts"]
+	path = packages/repo-scripts
+	url = https://github.com/jayanta-debnath/repo-scripts.git
