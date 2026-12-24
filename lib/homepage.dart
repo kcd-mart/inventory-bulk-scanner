@@ -23,6 +23,7 @@ class _HomePageState extends State<HomePage> {
   // lists
 
   // controllers, listeners and focus nodes
+  TextEditingController _barcodeController = TextEditingController();
 
   @override
   initState() {
@@ -36,6 +37,7 @@ class _HomePageState extends State<HomePage> {
     // clear all lists and maps
 
     // dispose all controllers and focus nodes
+    _barcodeController.dispose();
 
     // listeners
 
@@ -73,7 +75,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _createScanner(BuildContext context) {
+  Widget _createProductTile(BuildContext context) {
     return Widgets().createTopLevelCard(
       context: context,
       title: "Scanned product",
@@ -84,46 +86,9 @@ class _HomePageState extends State<HomePage> {
             children: [
               Text("Barcode"),
               SizedBox(width: 8),
-              Expanded(child: TextField()),
+              Expanded(child: TextField(controller: _barcodeController)),
               IconButton(
-                onPressed: () {
-                  showDialog<bool>(
-                    context: context,
-                    barrierDismissible:
-                        false, // Prevents closing by tapping outside
-                    builder: (BuildContext dialogContext) {
-                      return AlertDialog(
-                        content: Container(
-                          width: 150,
-                          height: 100,
-                          decoration: BoxDecoration(
-                            color: Colors.blue.shade100,
-                            border: Border.all(color: Colors.blue, width: 2),
-                          ),
-                          child: Center(
-                            child: MobileScanner(
-                              onDetect: (BarcodeCapture barcodeCapture) {
-                                print(barcodeCapture.raw);
-                              },
-                            ),
-                          ),
-                        ),
-                        actions: [
-                          OutlinedButton(
-                            onPressed: () =>
-                                Navigator.of(dialogContext).pop(false),
-                            child: Text("Cancel"),
-                          ),
-                          ElevatedButton(
-                            onPressed: () =>
-                                Navigator.of(dialogContext).pop(true),
-                            child: Text("Capture"),
-                          ),
-                        ],
-                      );
-                    },
-                  );
-                },
+                onPressed: () => _showScanner(context),
                 icon: Icon(CupertinoIcons.barcode_viewfinder),
               ),
             ],
@@ -160,6 +125,47 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Future<void> _showScanner(BuildContext context) async {
+    showDialog<bool>(
+      context: context,
+      barrierDismissible: false, // Prevents closing by tapping outside
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          content: Container(
+            width: 150,
+            height: 100,
+            decoration: BoxDecoration(
+              color: Colors.blue.shade100,
+              border: Border.all(color: Colors.blue, width: 2),
+            ),
+            child: Center(
+              child: MobileScanner(
+                onDetect: (BarcodeCapture barcodeCapture) {
+                  final String? value =
+                      barcodeCapture.barcodes.firstOrNull?.rawValue;
+                  if (value != null && value.isNotEmpty) {
+                    _barcodeController.text = value;
+                    Navigator.of(context).pop();
+                  }
+                },
+              ),
+            ),
+          ),
+          actions: [
+            OutlinedButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text("Cancel"),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text("Capture"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -189,7 +195,7 @@ class _HomePageState extends State<HomePage> {
                       SizedBox(height: 10),
 
                       _createDashboard(context),
-                      _createScanner(context),
+                      _createProductTile(context),
 
                       // leave some space at bottom
                       SizedBox(height: 100),
