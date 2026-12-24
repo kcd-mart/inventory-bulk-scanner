@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutterkit/flutterkit.dart';
 
@@ -50,6 +51,49 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
+  Widget _createDashboard(BuildContext context) {
+    return Widgets().createTopLevelCard(
+      context: context,
+      title: "Dashboard",
+      child: Align(
+        alignment: AlignmentGeometry.centerLeft,
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text("Products scanned: 10"),
+              Text("Local products: 6"),
+              Text("Uploaded products: 4"),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _createScanner(BuildContext context) {
+    return Widgets().createTopLevelCard(
+      context: context,
+      title: "Scanned product",
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Text("Barcode"),
+              SizedBox(width: 8),
+              Expanded(child: TextField()),
+              IconButton(
+                onPressed: () {},
+                icon: Icon(CupertinoIcons.barcode_viewfinder),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -78,14 +122,8 @@ class _HomePageState extends State<HomePage> {
                       // leave some space at top
                       SizedBox(height: 10),
 
-                      // your widgets here
-                      Widgets().createTopLevelCard(
-                        context: context,
-                        child: ListTile(
-                          title: Text("Hello World"),
-                          subtitle: Text("This is a sample card"),
-                        ),
-                      ),
+                      _createDashboard(context),
+                      _createScanner(context),
 
                       // leave some space at bottom
                       SizedBox(height: 100),
