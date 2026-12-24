@@ -104,7 +104,8 @@ class _HomePageState extends State<HomePage> {
           SizedBox(height: 8),
           InkWell(
             onTap: () async {
-              _imagePath = await Widgets().showCamera(square: true) ?? "";
+              _imagePath =
+                  await Widgets().showCamera(square: true, lowres: true) ?? "";
               setState(() {});
             },
             child: Container(
@@ -121,10 +122,7 @@ class _HomePageState extends State<HomePage> {
                   ? const Center(child: Icon(Icons.camera_alt))
                   : ClipRRect(
                       borderRadius: BorderRadius.circular(10),
-                      child: Image.file(
-                        File(_imagePath),
-                        fit: BoxFit.cover,
-                      ),
+                      child: Image.file(File(_imagePath), fit: BoxFit.cover),
                     ),
             ),
           ),
