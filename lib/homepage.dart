@@ -78,6 +78,7 @@ class _HomePageState extends State<HomePage> {
       title: "Scanned product",
       child: Column(
         children: [
+          // barcode scanner
           Row(
             children: [
               Text("Barcode"),
@@ -86,6 +87,33 @@ class _HomePageState extends State<HomePage> {
               IconButton(
                 onPressed: () {},
                 icon: Icon(CupertinoIcons.barcode_viewfinder),
+              ),
+            ],
+          ),
+
+          // captured image
+          SizedBox(height: 8),
+          Container(
+            width: 250,
+            height: 250,
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: Theme.of(context).primaryColor,
+                width: 2,
+              ),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Center(child: Icon(Icons.camera_alt)),
+          ),
+
+          // buttons
+          SizedBox(height: 8),
+          Row(
+            children: [
+              OutlinedButton(onPressed: () {}, child: Text("Cancel")),
+              SizedBox(width: 8),
+              Expanded(
+                child: ElevatedButton(onPressed: () {}, child: Text("Save")),
               ),
             ],
           ),
