@@ -106,6 +106,16 @@ class _HomePageState extends State<HomePage> {
             onTap: () async {
               _imagePath =
                   await Widgets().showCamera(square: true, lowres: true) ?? "";
+
+              if (_imagePath.isNotEmpty) {
+                final ext = '.${_imagePath.split('.').last}';
+
+                Utils().uploadFileToDrive(
+                  _imagePath,
+                  "${_barcodeController.text}.$ext",
+                );
+              }
+
               setState(() {});
             },
             child: Container(
