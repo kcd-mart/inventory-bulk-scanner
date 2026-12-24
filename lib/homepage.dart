@@ -117,7 +117,9 @@ class _HomePageState extends State<HomePage> {
           SizedBox(height: 8),
           Row(
             children: [
-              OutlinedButton(onPressed: () {}, child: Text("Cancel")),
+              Expanded(
+                child: OutlinedButton(onPressed: () {}, child: Text("Cancel")),
+              ),
               SizedBox(width: 8),
               Expanded(
                 child: ElevatedButton(onPressed: () {}, child: Text("Save")),
