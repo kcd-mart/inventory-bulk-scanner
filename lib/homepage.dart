@@ -25,6 +25,7 @@ class _HomePageState extends State<HomePage> {
 
   // controllers, listeners and focus nodes
   final TextEditingController _barcodeController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
 
   @override
   initState() {
@@ -87,7 +88,17 @@ class _HomePageState extends State<HomePage> {
             children: [
               Text("Barcode"),
               SizedBox(width: 8),
-              Expanded(child: TextField(controller: _barcodeController)),
+              Expanded(
+                child: TextFormField(
+                  controller: _barcodeController,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please scan a barcode';
+                    }
+                    return null;
+                  },
+                ),
+              ),
               IconButton(
                 onPressed: () =>
                     Widgets().showBarcodeScanner(context, (String value) {
@@ -106,15 +117,6 @@ class _HomePageState extends State<HomePage> {
             onTap: () async {
               _imagePath =
                   await Widgets().showCamera(square: true, lowres: true) ?? "";
-
-              if (_imagePath.isNotEmpty) {
-                final ext = '.${_imagePath.split('.').last}';
-
-                Utils().uploadFileToDrive(
-                  _imagePath,
-                  "${_barcodeController.text}.$ext",
-                );
-              }
 
               setState(() {});
             },
@@ -146,13 +148,41 @@ class _HomePageState extends State<HomePage> {
               ),
               SizedBox(width: 8),
               Expanded(
-                child: ElevatedButton(onPressed: () {}, child: Text("Save")),
+                child: ElevatedButton(
+                  onPressed: () => _onSave(context),
+                  child: Text("Save"),
+                ),
               ),
             ],
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _onSave(BuildContext context) async {
+    if (_formKey.currentState?.validate() == false) {
+      return;
+    }
+
+    if (_imagePath.isEmpty) {
+      Toaster().error("Please take a picture of the product");
+      return;
+    }
+
+    final ext = '.${_imagePath.split('.').last}';
+    Utils()
+        .uploadFileToDrive(_imagePath, "${_barcodeController.text}.$ext")
+        .then((value) {
+          // do something
+        });
+
+    setState(() {
+      _imagePath = "";
+      _barcodeController.clear();
+    });
+
+    Toaster().info("Saved");
   }
 
   @override
@@ -184,7 +214,7 @@ class _HomePageState extends State<HomePage> {
                       SizedBox(height: 10),
 
                       _createDashboard(context),
-                      _createProductTile(context),
+                      Form(key: _formKey, child: _createProductTile(context)),
 
                       // leave some space at bottom
                       SizedBox(height: 100),
