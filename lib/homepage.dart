@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -18,11 +19,12 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   // scalars
   bool _isLoading = true;
+  String _imagePath = "";
 
   // lists
 
   // controllers, listeners and focus nodes
-  TextEditingController _barcodeController = TextEditingController();
+  final TextEditingController _barcodeController = TextEditingController();
 
   @override
   initState() {
@@ -100,17 +102,31 @@ class _HomePageState extends State<HomePage> {
 
           // captured image
           SizedBox(height: 8),
-          Container(
-            width: 250,
-            height: 250,
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: Theme.of(context).primaryColor,
-                width: 2,
+          InkWell(
+            onTap: () async {
+              _imagePath = await Widgets().showCamera(square: true) ?? "";
+              setState(() {});
+            },
+            child: Container(
+              width: 250,
+              height: 250,
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: Theme.of(context).primaryColor,
+                  width: 2,
+                ),
+                borderRadius: BorderRadius.circular(12),
               ),
-              borderRadius: BorderRadius.circular(12),
+              child: _imagePath.isEmpty
+                  ? const Center(child: Icon(Icons.camera_alt))
+                  : ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.file(
+                        File(_imagePath),
+                        fit: BoxFit.cover,
+                      ),
+                    ),
             ),
-            child: const Center(child: Icon(Icons.camera_alt)),
           ),
 
           // buttons
