@@ -169,7 +169,12 @@ class _HomePageState extends State<HomePage> {
                   ? const Center(child: Icon(Icons.camera_alt))
                   : ClipRRect(
                       borderRadius: BorderRadius.circular(10),
-                      child: Image.file(File(_imagePath), fit: BoxFit.cover),
+                      child: Image.file(
+                        File(_imagePath),
+                        fit: BoxFit.cover,
+                        cacheWidth: 250,
+                        cacheHeight: 250,
+                      ),
                     ),
             ),
           ),
