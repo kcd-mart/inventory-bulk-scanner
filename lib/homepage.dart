@@ -162,9 +162,20 @@ class _HomePageState extends State<HomePage> {
           SizedBox(height: 8),
           Row(
             children: [
+              // cancel button
               Expanded(
-                child: OutlinedButton(onPressed: () {}, child: Text("Cancel")),
+                child: OutlinedButton(
+                  onPressed: () {
+                    setState(() {
+                      _imagePath = "";
+                      _barcodeController.clear();
+                    });
+                  },
+                  child: Text("Reset"),
+                ),
               ),
+
+              // save button
               SizedBox(width: 8),
               Expanded(
                 child: ElevatedButton(
