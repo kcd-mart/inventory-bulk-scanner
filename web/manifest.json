@@ -1,11 +1,11 @@
 {
-    "name": "inventory_bulk_scanner",
-    "short_name": "inventory_bulk_scanner",
+    "name": "KCD Scanner",
+    "short_name": "KCD Scanner",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#ffffff",
     "theme_color": "#ffffff",
-    "description": "A new Flutter project.",
+    "description": "Scanning app for bulk inventory entry",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
