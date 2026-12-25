@@ -60,7 +60,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _createDashboard(BuildContext context) {
-    return Widgets().createTopLevelCard(
+    return JWidgets().createTopLevelCard(
       context: context,
       title: "Dashboard",
       child: Align(
@@ -97,7 +97,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _createProductTile(BuildContext context) {
-    return Widgets().createTopLevelCard(
+    return JWidgets().createTopLevelCard(
       context: context,
       title: "Scanned product",
       child: Column(
@@ -122,7 +122,7 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   IconButton(
                     onPressed: () =>
-                        Widgets().showBarcodeScanner(context, (String value) {
+                        JWidgets().showBarcodeScanner(context, (String value) {
                           setState(() {
                             _barcodeController.text = value;
                           });
@@ -139,7 +139,7 @@ class _HomePageState extends State<HomePage> {
           InkWell(
             onTap: () async {
               String path =
-                  await Widgets().showCamera(square: true, lowres: true) ?? "";
+                  await JWidgets().showCamera(square: true, lowres: true) ?? "";
 
               if (!context.mounted) return;
               setState(() {
