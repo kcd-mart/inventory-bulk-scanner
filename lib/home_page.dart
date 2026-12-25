@@ -74,7 +74,7 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   Expanded(child: Text("Scanned products:")),
                   Expanded(child: Text(_cntScanned.toString())),
-                  SizedBox(height: 10, width: 10),
+                  const SizedBox(height: 10, width: 10),
                 ],
               ),
 
@@ -106,7 +106,7 @@ class _HomePageState extends State<HomePage> {
           Row(
             children: [
               Text("Barcode"),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Expanded(
                 child: TextFormField(
                   controller: _barcodeController,
@@ -135,7 +135,7 @@ class _HomePageState extends State<HomePage> {
           ),
 
           // captured image
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           InkWell(
             onTap: () async {
               String path =
@@ -175,7 +175,7 @@ class _HomePageState extends State<HomePage> {
           ),
 
           // buttons
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Row(
             children: [
               // cancel button
@@ -198,7 +198,7 @@ class _HomePageState extends State<HomePage> {
               ),
 
               // save button
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Expanded(
                 child: ElevatedButton(
                   onPressed: () => _onSave(context),
@@ -268,13 +268,13 @@ class _HomePageState extends State<HomePage> {
                   child: Column(
                     children: [
                       // leave some space at top
-                      SizedBox(height: 10),
+                      const SizedBox(height: 10),
 
                       _createDashboard(context),
                       Form(key: _formKey, child: _createProductTile(context)),
 
                       // leave some space at bottom
-                      SizedBox(height: 100),
+                      const SizedBox(height: 100),
                     ],
                   ),
                 ),

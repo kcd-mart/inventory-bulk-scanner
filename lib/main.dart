@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:inventory_bulk_scanner/homepage.dart';
+import 'package:inventory_bulk_scanner/home_page.dart';
 import 'package:flutter_kit/flutter_kit.dart';
 
 Future<void> main() async {
