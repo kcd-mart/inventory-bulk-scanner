@@ -144,7 +144,13 @@ class _HomePageState extends State<HomePage> {
               if (!context.mounted) return;
               setState(() {
                 if (path.isNotEmpty) {
-                  File(_imagePath).delete();
+                  // try {
+                  //   File(_imagePath).delete();
+                  // } catch (e) {
+                  //   // ignore
+                  // }
+                  Utils().tryExecute(() => File(_imagePath).delete());
+
                   _imagePath = path;
                 }
               });
@@ -180,7 +186,7 @@ class _HomePageState extends State<HomePage> {
 
                     setState(() {
                       if (_imagePath.isNotEmpty) {
-                        File(_imagePath).delete();
+                        Utils().tryExecute(() => File(_imagePath).delete());
                         _imagePath = "";
                       }
 
