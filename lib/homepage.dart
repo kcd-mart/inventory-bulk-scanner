@@ -209,8 +209,6 @@ class _HomePageState extends State<HomePage> {
       _barcodeController.clear();
       _cntScanned++;
     });
-
-    Toaster().info("Saved");
   }
 
   @override
