@@ -118,14 +118,18 @@ class _HomePageState extends State<HomePage> {
                   },
                 ),
               ),
-              IconButton(
-                onPressed: () =>
-                    Widgets().showBarcodeScanner(context, (String value) {
-                      setState(() {
-                        _barcodeController.text = value;
-                      });
-                    }),
-                icon: Icon(CupertinoIcons.barcode_viewfinder),
+              Column(
+                children: [
+                  IconButton(
+                    onPressed: () =>
+                        Widgets().showBarcodeScanner(context, (String value) {
+                          setState(() {
+                            _barcodeController.text = value;
+                          });
+                        }),
+                    icon: Icon(CupertinoIcons.barcode_viewfinder),
+                  ),
+                ],
               ),
             ],
           ),
@@ -134,10 +138,16 @@ class _HomePageState extends State<HomePage> {
           SizedBox(height: 8),
           InkWell(
             onTap: () async {
-              _imagePath =
+              String path =
                   await Widgets().showCamera(square: true, lowres: true) ?? "";
 
-              setState(() {});
+              if (!context.mounted) return;
+              setState(() {
+                if (path.isNotEmpty) {
+                  File(_imagePath).delete();
+                  _imagePath = path;
+                }
+              });
             },
             child: Container(
               width: 250,
@@ -166,8 +176,14 @@ class _HomePageState extends State<HomePage> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: () {
+                    _formKey.currentState?.reset();
+
                     setState(() {
-                      _imagePath = "";
+                      if (_imagePath.isNotEmpty) {
+                        File(_imagePath).delete();
+                        _imagePath = "";
+                      }
+
                       _barcodeController.clear();
                     });
                   },
@@ -191,7 +207,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _onSave(BuildContext context) async {
-    if (_formKey.currentState?.validate() == false) {
+    if (_formKey.currentState?.validate() != true) {
       return;
     }
 
@@ -205,10 +221,12 @@ class _HomePageState extends State<HomePage> {
     Utils()
         .uploadFileToDrive(
           _imagePath,
-          "${_barcodeController.text}$ext",
+          "${_barcodeController.text.trim()}$ext",
           deleteFile: true,
         )
         .then((value) {
+          if (!context.mounted) return;
+
           setState(() {
             _cntUploaded++;
             _isUploading = false;

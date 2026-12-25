@@ -6,18 +6,20 @@ import 'package:flutterkit/flutterkit.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Lock the app to portrait mode
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-
-  runApp(MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  MyApp({super.key});
-
   final ThemeData theme = ThemeCreator(
     primaryColor: const Color(0xFF0F3D5E),
   ).create();
+
+  // Lock the app to portrait mode
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+
+  runApp(MyApp(theme: theme));
+}
+
+class MyApp extends StatelessWidget {
+  final ThemeData theme;
+
+  const MyApp({super.key, required this.theme});
 
   // This widget is the root of your application.
   @override
