@@ -8,39 +8,8 @@
     {
       "name": "inventory-bulk-scanner",
       "request": "launch",
-      "type": "dart"
-    },
-    {
-      "name": "inventory-bulk-scanner (profile mode)",
-      "request": "launch",
       "type": "dart",
-      "flutterMode": "profile"
-    },
-    {
-      "name": "inventory-bulk-scanner (release mode)",
-      "request": "launch",
-      "type": "dart",
-      "flutterMode": "release"
-    },
-    {
-      "name": "flutter-kit",
-      "cwd": "packages/flutter-kit",
-      "request": "launch",
-      "type": "dart"
-    },
-    {
-      "name": "flutter-kit (profile mode)",
-      "cwd": "packages/flutter-kit",
-      "request": "launch",
-      "type": "dart",
-      "flutterMode": "profile"
-    },
-    {
-      "name": "flutter-kit (release mode)",
-      "cwd": "packages/flutter-kit",
-      "request": "launch",
-      "type": "dart",
-      "flutterMode": "release"
+      "program": "lib/main.dart"
     }
   ]
 }
