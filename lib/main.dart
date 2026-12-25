@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:inventory_bulk_scanner/homepage.dart';
-import 'package:flutterkit/flutterkit.dart';
+import 'package:flutter_kit/flutter_kit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
