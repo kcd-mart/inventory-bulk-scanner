@@ -118,6 +118,7 @@ class _HomePageState extends State<HomePage> {
               Expanded(
                 child: TextFormField(
                   controller: _barcodeController,
+                  keyboardType: TextInputType.number,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please scan a barcode';
