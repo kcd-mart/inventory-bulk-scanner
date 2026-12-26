@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:io';
-
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_kit/flutter_kit.dart';
@@ -30,6 +30,7 @@ class _HomePageState extends State<HomePage> {
   final TextEditingController _barcodeController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   final _lockUpload = Lock();
+  final _lockRefresh = Lock();
 
   @override
   initState() {
@@ -55,6 +56,10 @@ class _HomePageState extends State<HomePage> {
       _isLoading = true;
     });
 
+    _lockRefresh.synchronized(() async {
+      await _processPendingUploads();
+    });
+
     setState(() {
       _isLoading = false;
     });
@@ -75,6 +80,7 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   Expanded(child: Text("Scanned products:")),
                   Expanded(child: Text(_cntScanned.toString())),
+                  SizedBox(height: 10, width: 10),
                 ],
               ),
 
@@ -82,6 +88,13 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   Expanded(child: Text("Uploaded products:")),
                   Expanded(child: Text(_cntUploaded.toString())),
+                  SizedBox(
+                    height: 10,
+                    width: 10,
+                    child: (_cntScanned != _cntUploaded)
+                        ? CircularProgressIndicator()
+                        : null,
+                  ),
                 ],
               ),
             ],
@@ -229,6 +242,25 @@ class _HomePageState extends State<HomePage> {
       _barcodeController.clear();
       _cntScanned++;
     });
+  }
+
+  Future<void> _processPendingUploads() async {
+    final prefs = await SharedPreferences.getInstance();
+    final Set<String> keys = prefs.getKeys();
+
+    for (final key in keys) {
+      if (key.startsWith("product_")) {
+        String? path = await LS().read(key);
+        if (path != null && path.isNotEmpty) {
+          String barcode = key.split('_').last;
+          _queueUpload(path, barcode);
+
+          setState(() {
+            _cntScanned++;
+          });
+        }
+      }
+    }
   }
 
   Future<void> _queueUpload(String path, String barcode) async {
