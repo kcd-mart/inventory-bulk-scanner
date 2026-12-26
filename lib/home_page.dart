@@ -30,12 +30,13 @@ class _HomePageState extends State<HomePage> {
   final TextEditingController _barcodeController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   final _lockUpload = Lock();
-  final _lockRefresh = Lock();
+  final _lockInit = Lock();
 
   @override
   initState() {
     super.initState();
 
+    _processPendingUploads();
     refresh();
   }
 
@@ -54,10 +55,6 @@ class _HomePageState extends State<HomePage> {
   Future<void> refresh() async {
     setState(() {
       _isLoading = true;
-    });
-
-    _lockRefresh.synchronized(() async {
-      await _processPendingUploads();
     });
 
     setState(() {
@@ -246,35 +243,39 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _processPendingUploads() async {
-    final prefs = await SharedPreferences.getInstance();
-    final Set<String> keys = prefs.getKeys();
+    await _lockInit.synchronized(() async {
+      final prefs = await SharedPreferences.getInstance();
+      final Set<String> keys = prefs.getKeys();
 
-    for (final key in keys) {
-      if (key.startsWith("product_")) {
-        String? path = await LS().read(key);
-        if (path != null && path.isNotEmpty) {
-          String barcode = key.split('_').last;
-          _queueUpload(path, barcode);
+      for (final key in keys) {
+        if (key.startsWith("product_")) {
+          String? path = await LS().read(key);
+          if (path != null && path.isNotEmpty) {
+            String barcode = key.split('_').last;
+            _queueUpload(path, barcode);
 
-          setState(() {
-            _cntScanned++;
-          });
+            setState(() {
+              _cntScanned++;
+            });
+          }
         }
       }
-    }
+    });
   }
 
   Future<void> _queueUpload(String path, String barcode) async {
     await _lockUpload.synchronized(() async {
-      LS().write("product_$barcode", path);
+      await LS().write("product_$barcode", path);
       final ext = '.${path.split('.').last}';
-      await Utils().uploadFileToDrive(path, "$barcode$ext");
-      Utils().tryExecute(() => LS().delete("product_$barcode"));
-      Utils().tryExecute(() => File(path).delete());
+      bool uploadStatus = await Utils().uploadFileToDrive(path, "$barcode$ext");
 
-      setState(() {
+      if (uploadStatus) {
+        Utils().tryExecute(() => LS().delete("product_$barcode"));
+        Utils().tryExecute(() => File(path).delete());
         _cntUploaded++;
-      });
+      }
+
+      if (mounted) setState(() {});
     });
   }
 
