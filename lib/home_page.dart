@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_kit/flutter_kit.dart';
+import 'package:synchronized/synchronized.dart';
 
 class HomePage extends StatefulWidget {
   final String title;
@@ -29,6 +29,7 @@ class _HomePageState extends State<HomePage> {
   // controllers, listeners and focus nodes
   final TextEditingController _barcodeController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  final _lockUpload = Lock();
 
   @override
   initState() {
@@ -221,7 +222,7 @@ class _HomePageState extends State<HomePage> {
       return;
     }
 
-    await _queueUpload(_imagePath);
+    _queueUpload(_imagePath, _barcodeController.text);
 
     setState(() {
       _imagePath = "";
@@ -230,49 +231,18 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  Future<void> _processUploadQueue() async {
-    // TODO: mutex lock
+  Future<void> _queueUpload(String path, String barcode) async {
+    await _lockUpload.synchronized(() async {
+      LS().write("product_$barcode", path);
+      final ext = '.${path.split('.').last}';
+      await Utils().uploadFileToDrive(path, "$barcode$ext");
+      Utils().tryExecute(() => LS().delete("product_$barcode"));
+      Utils().tryExecute(() => File(path).delete());
 
-    final queueRaw = await LS().read("UploadQueue");
-
-    if (queueRaw != null) {
-      List<dynamic> queue = jsonDecode(queueRaw);
-
-      for (var itemRaw in queue) {
-        Map<String, dynamic> itemJson = Map<String, dynamic>.from(itemRaw);
-        String fileToUpload = itemJson['file_path'];
-
-        final ext = '.${fileToUpload.split('.').last}';
-        String newFilename = "${itemJson['barcode']}$ext";
-
-        await Utils().uploadFileToDrive(
-          fileToUpload,
-          newFilename,
-          deleteFile: true,
-        );
-      }
-    }
-  }
-
-  Future<void> _queueUpload(String path) async {
-    // add to queue
-    final Map<String, dynamic> json = {
-      "file_path": path,
-      "barcode": _barcodeController.text,
-    };
-    final str = await LS().read("UploadQueue");
-
-    final List<Map<String, dynamic>> list = [];
-    if (str != null && str.isNotEmpty) {
-      final List<dynamic> ret = jsonDecode(str);
-      list.addAll(ret.map((e) => Map<String, dynamic>.from(e as Map)));
-    }
-    list.add(json);
-
-    await LS().write("UploadQueue", jsonEncode(list));
-
-    // process queue
-    _processUploadQueue();
+      setState(() {
+        _cntUploaded++;
+      });
+    });
   }
 
   @override
